@@ -2,80 +2,88 @@
 <html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
-    <title>Excluir Cliente</title>
+    <title>Confirmar Exclusão de Cliente</title>
     <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet" />
   </head>
   <body class="bg-light">
-
-    <div class="container mt-5">
-
+    <div class="container py-4">
       <div class="row justify-content-center">
-        <div class="col-md-8">
-
-          <div class="card shadow-sm border-0">
-
-            <div class="card-header bg-danger text-white">
-              <h4 class="mb-0">Excluir Cliente</h4>
+        <div class="col-lg-8">
+          <div class="card border-0 shadow">
+            <div class="card-header bg-danger text-white py-3">
+              <h5 class="card-title mb-0">Confirmação de Exclusão</h5>
             </div>
 
-            <div class="card-body">
-
-              <div class="alert alert-danger">
-                <p>
-                  Tem certeza que deseja excluir o cliente
-                  <strong th:text="${cliente.nomeCompleto}"></strong>?
+            <div class="card-body p-4">
+              <div class="alert alert-warning border-0">
+                <h6 class="alert-heading">Aviso Importante</h6>
+                <p class="mb-2">
+                  Você está prestes a remover permanentemente o cliente
+                  <strong th:text="${cliente.nomeCompleto}"></strong> do
+                  sistema.
                 </p>
-                <p class="mb-0"><strong>Atenção:</strong> Esta ação não pode ser desfeita.</p>
+                <p class="mb-0 text-danger">
+                  <small>Esta operação é irreversível.</small>
+                </p>
               </div>
 
-              <table class="table table-striped table-bordered rounded">
-                <tr>
-                  <th>Nome Completo</th>
-                  <td th:text="${cliente.nomeCompleto}"></td>
-                </tr>
-                <tr>
-                  <th>E-mail</th>
-                  <td th:text="${cliente.email}"></td>
-                </tr>
-                <tr>
-                  <th>CPF</th>
-                  <td th:text="${cliente.cpf}"></td>
-                </tr>
-                <tr>
-                  <th>Telefone</th>
-                  <td th:text="${cliente.telefone}"></td>
-                </tr>
-                <tr>
-                  <th>Endereço</th>
-                  <td>
-                    <span th:text="${cliente.logradouro} + ', ' + ${cliente.numero}"></span><br />
-                    <span th:if="${cliente.complemento}" th:text="${cliente.complemento} + ' - '"></span>
-                    <span th:text="${cliente.bairro}"></span><br />
-                    <span th:text="${cliente.cidade} + '/' + ${cliente.uf}"></span><br />
-                    <span th:text="'CEP: ' + ${cliente.cep}"></span>
-                  </td>
-                </tr>
-              </table>
+              <div class="table-responsive">
+                <table class="table table-hover table-sm">
+                  <tbody>
+                    <tr>
+                      <th scope="row" class="w-25">Nome</th>
+                      <td th:text="${cliente.nomeCompleto}"></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">E-mail</th>
+                      <td th:text="${cliente.email}"></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">CPF</th>
+                      <td th:text="${cliente.cpf}"></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Telefone</th>
+                      <td th:text="${cliente.telefone}"></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Endereço</th>
+                      <td>
+                        <div
+                          th:text="${cliente.logradouro} + ', ' + ${cliente.numero}"
+                        ></div>
+                        <div
+                          th:if="${cliente.complemento}"
+                          th:text="${cliente.complemento}"
+                        ></div>
+                        <div th:text="${cliente.bairro}"></div>
+                        <div
+                          th:text="${cliente.cidade} + ' - ' + ${cliente.uf}"
+                        ></div>
+                        <div th:text="'CEP: ' + ${cliente.cep}"></div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
 
-              <form th:action="@{/clientes/delete/{id}(id=${cliente.id})}" method="post" class="mt-4">
-                <div class="d-flex justify-content-between">
-                  <button type="submit" class="btn btn-danger px-4">
-                    Confirmar Exclusão
-                  </button>
-
-                  <a th:href="@{/clientes}" class="btn btn-secondary px-4">
-                    Cancelar
+              <form
+                th:action="@{/clientes/excluir/{id}(id=${cliente.id})}"
+                method="post"
+              >
+                <div class="d-flex gap-3 justify-content-end mt-4">
+                  <a th:href="@{/clientes}" class="btn btn-outline-secondary">
+                    Voltar
                   </a>
+                  <button type="submit" class="btn btn-danger">
+                    Excluir Cliente
+                  </button>
                 </div>
               </form>
-
             </div>
-
           </div>
-
         </div>
       </div>
-
     </div>
 
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>

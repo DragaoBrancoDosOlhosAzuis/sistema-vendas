@@ -2,48 +2,82 @@
 <html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
-    <title>Listagem de Produtos</title>
+    <title>Catálogo de Produtos</title>
     <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet" />
   </head>
-  <body>
-    <div class="container mt-4">
-      <h1>Produtos</h1>
-      <a class="btn btn-primary mb-3" th:href="@{/produtos/novo}">
-        Novo Produto
-      </a>
+  <body class="bg-light">
+    <div class="container-fluid py-4">
+      <div class="row">
+        <div class="col-12">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="text-dark fw-bold">Produtos</h2>
+            <a th:href="@{/produtos/novo}" class="btn btn-success">
+              Novo Produto
+            </a>
+          </div>
 
-      <table class="table table-bordered table-striped">
-        <thead class="thead-dark">
-          <tr>
-            <th>Nome</th>
-            <th>Descrição</th>
-            <th>Preço</th>
-            <th>Quantidade em Estoque</th>
-            <th>Ações</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr th:each="produto : ${produtos}">
-            <td th:text="${produto.nome}"></td>
-            <td th:text="${produto.descricao}"></td>
-            <td th:text="${#numbers.formatCurrency(produto.preco)}"></td>
-            <td th:text="${produto.quantidadeEmEstoque}"></td>
-            <td>
-              <a
-                class="btn btn-sm btn-warning"
-                th:href="@{/produtos/edit/{id}(id=${produto.id})}"
-                >Editar</a
-              >
-              <a
-                class="btn btn-sm btn-danger"
-                th:href="@{/produtos/delete/{id}(id=${produto.id})}"
-                >Excluir</a
-              >
-            </td>
-          </tr>
-        </tbody>
-      </table>
+          <div class="card shadow-sm">
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="ps-4">Produto</th>
+                      <th>Descrição</th>
+                      <th>Valor</th>
+                      <th>Disponível</th>
+                      <th class="text-center pe-4">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="produto : ${produtos}" class="align-middle">
+                      <td class="ps-4 fw-medium" th:text="${produto.nome}"></td>
+                      <td>
+                        <span
+                          th:if="${produto.descricao}"
+                          th:text="${produto.descricao}"
+                        ></span>
+                        <span
+                          th:unless="${produto.descricao}"
+                          class="text-muted fst-italic"
+                          >Sem descrição</span
+                        >
+                      </td>
+                      <td
+                        class="fw-bold text-success"
+                        th:text="${#numbers.formatCurrency(produto.preco)}"
+                      ></td>
+                      <td>
+                        <span
+                          th:text="${produto.quantidadeEmEstoque} + ' un'"
+                        ></span>
+                      </td>
+                      <td class="text-center pe-4">
+                        <div class="btn-group btn-group-sm" role="group">
+                          <a
+                            th:href="@{/produtos/editar/{id}(id=${produto.id})}"
+                            class="btn btn-outline-primary"
+                          >
+                            Alterar
+                          </a>
+                          <a
+                            th:href="@{/produtos/excluir/{id}(id=${produto.id})}"
+                            class="btn btn-outline-danger"
+                          >
+                            Remover
+                          </a>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
   </body>
 </html>

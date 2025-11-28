@@ -25,70 +25,62 @@ public class ProdutoController {
     @Autowired
     private ProdutoService produtoService;
 
-    // Listar produtos
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     @GetMapping
-    public ModelAndView list() {
+    public ModelAndView listarProdutos() {
         return new ModelAndView("produto/list", Map.of("produtos", produtoService.listarTodos()));
     }
 
-    // Formulário de cadastro
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     @GetMapping("/novo")
-    public ModelAndView create() {
+    public ModelAndView novoProduto() {
         return new ModelAndView("produto/form", Map.of("produto", new Produto()));
     }
 
-    // Salvar produto
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     @PostMapping("/novo")
-    public String create(@Valid Produto produto, BindingResult result) {
-        if (result.hasErrors()) {
+    public String salvarProduto(@Valid Produto produto, BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
             return "produto/form";
         }
         produtoService.salvar(produto);
         return "redirect:/produtos";
     }
 
-    // Formulário de edição — somente ADMIN
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/edit/{id}")
-    public ModelAndView edit(@PathVariable Long id) {
-        var optionalProduto = produtoService.buscarPorId(id);
-        if (optionalProduto.isPresent()) {
-            return new ModelAndView("produto/form", Map.of("produto", optionalProduto.get()));
+    @GetMapping("/editar/{id}")
+    public ModelAndView editarProduto(@PathVariable Long id) {
+        var produto = produtoService.buscarPorId(id);
+        if (produto.isPresent()) {
+            return new ModelAndView("produto/form", Map.of("produto", produto.get()));
         }
         throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
 
-    // Atualizar produto — somente ADMIN
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/edit/{id}")
-    public String edit(@Valid Produto produto, BindingResult result) {
-        if (result.hasErrors()) {
+    @PostMapping("/editar/{id}")
+    public String atualizarProduto(@Valid Produto produto, BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
             return "produto/form";
         }
-
         produtoService.atualizar(produto.getId(), produto);
         return "redirect:/produtos";
     }
 
-    // Excluir produto — somente ADMIN
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/delete/{id}")
-    public ModelAndView delete(@PathVariable Long id) {
-        var optionalProduto = produtoService.buscarPorId(id);
-        if (optionalProduto.isPresent()) {
-            return new ModelAndView("produto/delete", Map.of("produto", optionalProduto.get()));
+    @GetMapping("/excluir/{id}")
+    public ModelAndView confirmarExclusao(@PathVariable Long id) {
+        var produto = produtoService.buscarPorId(id);
+        if (produto.isPresent()) {
+            return new ModelAndView("produto/delete", Map.of("produto", produto.get()));
         }
         throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/delete/{id}")
-    public String delete(Produto produto) {
+    @PostMapping("/excluir/{id}")
+    public String excluirProduto(Produto produto) {
         produtoService.excluir(produto.getId());
         return "redirect:/produtos";
     }
-
 }

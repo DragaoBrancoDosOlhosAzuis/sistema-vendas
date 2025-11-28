@@ -1,50 +1,84 @@
 <!DOCTYPE html>
 <html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Excluir Produto</title>
-    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
-</head>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Remover Produto</title>
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet" />
+  </head>
 
-<body>
-<div class="container mt-5" style="max-width: 700px;">
+  <body class="bg-light">
+    <div class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+          <div class="card border-0 shadow">
+            <div class="card-header bg-danger text-white py-3">
+              <h4 class="mb-0">Confirmar Remoção</h4>
+            </div>
 
-    <h2 class="mb-4 text-danger">Excluir Produto</h2>
+            <div class="card-body p-4">
+              <div class="alert alert-warning border">
+                <p class="mb-2">
+                  Deseja realmente remover o produto
+                  <strong th:text="${produto.nome}"></strong>?
+                </p>
+                <p class="mb-0 small text-muted">
+                  Esta ação não poderá ser revertida.
+                </p>
+              </div>
 
-    <div class="alert alert-danger">
-        <p class="m-0">
-            Tem certeza que deseja excluir o produto
-            <strong th:text="${produto.nome}"></strong>?
-        </p>
+              <h6 class="mt-4 mb-3 text-dark">Detalhes do Produto</h6>
+
+              <div class="table-responsive">
+                <table class="table table-sm table-borderless">
+                  <tbody>
+                    <tr>
+                      <th class="w-25 ps-3">Produto</th>
+                      <td th:text="${produto.nome}"></td>
+                    </tr>
+                    <tr>
+                      <th class="ps-3">Descrição</th>
+                      <td
+                        th:text="${produto.descricao} ?: 'Não informada'"
+                      ></td>
+                    </tr>
+                    <tr>
+                      <th class="ps-3">Valor</th>
+                      <td th:text="${produto.preco}"></td>
+                    </tr>
+                    <tr>
+                      <th class="ps-3">Estoque</th>
+                      <td
+                        th:text="${produto.quantidadeEmEstoque} + ' unidades'"
+                      ></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <form
+                th:action="@{/produtos/excluir/{id}(id=${produto.id})}"
+                method="post"
+              >
+                <div
+                  class="d-flex gap-3 justify-content-end mt-4 pt-3 border-top"
+                >
+                  <a
+                    th:href="@{/produtos}"
+                    class="btn btn-outline-secondary px-4"
+                  >
+                    Manter
+                  </a>
+                  <button type="submit" class="btn btn-danger px-4">
+                    Confirmar
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <h5 class="mt-4">Informações do Produto</h5>
-    <table class="table table-bordered mt-2">
-        <tr>
-            <th style="width: 220px;">Nome</th>
-            <td th:text="${produto.nome}"></td>
-        </tr>
-        <tr>
-            <th>Descrição</th>
-            <td th:text="${produto.descricao}"></td>
-        </tr>
-        <tr>
-            <th>Preço</th>
-            <td th:text="${produto.preco}"></td>
-        </tr>
-        <tr>
-            <th>Quantidade em Estoque</th>
-            <td th:text="${produto.quantidadeEmEstoque}"></td>
-        </tr>
-    </table>
-
-    <form th:action="@{/produtos/delete/{id}(id=${produto.id})}" method="post" class="mt-4">
-        <button type="submit" class="btn btn-danger">Confirmar Exclusão</button>
-        <a th:href="@{/produtos}" class="btn btn-secondary">Cancelar</a>
-    </form>
-
-</div>
-
-<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
-</body>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+  </body>
 </html>

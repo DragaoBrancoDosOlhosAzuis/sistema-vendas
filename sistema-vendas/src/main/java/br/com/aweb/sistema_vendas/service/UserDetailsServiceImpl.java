@@ -19,29 +19,29 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        log.info("Tentando carregar usuário: {}", username);
+        log.debug("Carregando detalhes do usuário: {}", username);
         
-        var user = userRepository.findByUsername(username)
+        var usuario = userRepository.findByUsername(username)
                 .orElseThrow(() -> {
-                    log.error("Usuário não encontrado: {}", username);
-                    return new UsernameNotFoundException("Usuário não encontrado");
+                    log.warn("Usuário não localizado: {}", username);
+                    return new UsernameNotFoundException("Credenciais inválidas");
                 });
 
-        log.info("Usuário encontrado: {}", user.getUsername());
-        log.info("Roles do usuário: {}", user.getRoles().size());
+        log.debug("Usuário localizado: {} com {} permissões", 
+                 usuario.getUsername(), usuario.getRoles().size());
 
-        var authorities = user.getRoles().stream()
-                .map(role -> {
-                    String authority = "ROLE_" + role.getNome();
-                    log.info("Granted Authority: {}", authority);
-                    return new SimpleGrantedAuthority(authority);
+        var permissoes = usuario.getRoles().stream()
+                .map(funcao -> {
+                    String permissao = funcao.getAuthority();
+                    log.trace("Atribuindo permissão: {}", permissao);
+                    return new SimpleGrantedAuthority(permissao);
                 })
                 .collect(Collectors.toList());
 
         return new org.springframework.security.core.userdetails.User(
-                user.getUsername(),
-                user.getPassword(),
-                authorities
+                usuario.getUsername(),
+                usuario.getPassword(),
+                permissoes
         );
     }
 }

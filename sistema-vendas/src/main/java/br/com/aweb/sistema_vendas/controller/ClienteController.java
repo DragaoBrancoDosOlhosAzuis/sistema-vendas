@@ -25,84 +25,77 @@ public class ClienteController {
     @Autowired
     private ClienteService clienteService;
 
-    // Apenas usuários autenticados podem ver a lista
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     @GetMapping
-    public ModelAndView list() {
+    public ModelAndView listarClientes() {
         return new ModelAndView("cliente/list", Map.of("clientes", clienteService.listarTodos()));
     }
 
-    // Tela de cadastro
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     @GetMapping("/novo")
-    public ModelAndView create() {
+    public ModelAndView novoCliente() {
         return new ModelAndView("cliente/form", Map.of("cliente", new Cliente()));
     }
 
-    // Salvar novo cliente
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     @PostMapping("/novo")
-    public String create(@Valid Cliente cliente, BindingResult result) {
-        if (result.hasErrors()) {
+    public String salvarCliente(@Valid Cliente cliente, BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
             return "cliente/form";
         }
 
         try {
             clienteService.salvar(cliente);
-        } catch (IllegalArgumentException e) {
-            result.rejectValue("email", "error.cliente", e.getMessage());
-            result.rejectValue("cpf", "error.cliente", e.getMessage());
+        } catch (IllegalArgumentException ex) {
+            bindingResult.rejectValue("email", "error.cliente", ex.getMessage());
+            bindingResult.rejectValue("cpf", "error.cliente", ex.getMessage());
             return "cliente/form";
         }
 
         return "redirect:/clientes";
     }
 
-    // Editar somente ADMIN
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/edit/{id}")
-    public ModelAndView edit(@PathVariable Long id) {
-        var optionalCliente = clienteService.buscarPorId(id);
-        if (optionalCliente.isPresent()) {
-            return new ModelAndView("cliente/form", Map.of("cliente", optionalCliente.get()));
+    @GetMapping("/editar/{id}")
+    public ModelAndView editarCliente(@PathVariable Long id) {
+        var cliente = clienteService.buscarPorId(id);
+        if (cliente.isPresent()) {
+            return new ModelAndView("cliente/form", Map.of("cliente", cliente.get()));
         }
         throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
 
-    // Salvar edição somente ADMIN
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/edit/{id}")
-    public String edit(@Valid Cliente cliente, BindingResult result) {
-        if (result.hasErrors()) {
+    @PostMapping("/editar/{id}")
+    public String atualizarCliente(@Valid Cliente cliente, BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
             return "cliente/form";
         }
 
         try {
             clienteService.atualizar(cliente.getId(), cliente);
-        } catch (IllegalArgumentException e) {
-            result.rejectValue("email", "error.cliente", e.getMessage());
-            result.rejectValue("cpf", "error.cliente", e.getMessage());
+        } catch (IllegalArgumentException ex) {
+            bindingResult.rejectValue("email", "error.cliente", ex.getMessage());
+            bindingResult.rejectValue("cpf", "error.cliente", ex.getMessage());
             return "cliente/form";
         }
 
         return "redirect:/clientes";
     }
 
-    // Tela de confirmação de exclusão apenas ADMIN
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/delete/{id}")
-    public ModelAndView delete(@PathVariable Long id) {
-        var optionalCliente = clienteService.buscarPorId(id);
-        if (optionalCliente.isPresent()) {
-            return new ModelAndView("cliente/delete", Map.of("cliente", optionalCliente.get()));
+    @GetMapping("/excluir/{id}")
+    public ModelAndView confirmarExclusao(@PathVariable Long id) {
+        var cliente = clienteService.buscarPorId(id);
+        if (cliente.isPresent()) {
+            return new ModelAndView("cliente/delete", Map.of("cliente", cliente.get()));
         }
         throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     }
 
-    // Excluir apenas ADMIN
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/delete/{id}")
-    public String delete(Cliente cliente) {
+    @PostMapping("/excluir/{id}")
+    public String excluirCliente(Cliente cliente) {
         clienteService.excluir(cliente.getId());
         return "redirect:/clientes";
     }

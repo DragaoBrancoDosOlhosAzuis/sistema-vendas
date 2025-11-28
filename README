@@ -1,0 +1,6 @@
+docker-compose up -d
+docker exec -it postgres_sistema psql -U postgres -d sistema_vendas
+
+
+Executar em outro cmd:
+./mvnw spring-boot:run
